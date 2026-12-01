@@ -1303,7 +1303,38 @@
     </footer>
   </main>
 
-  <api-shim></api-shim>
+  <api-shim></api-shim>  
+  <script>
+    window.notebookAppApi = {
+      getAppState: async function () {
+        try {
+          const raw = localStorage.getItem('stundennachweis_joanna_v1');
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      },
+      setAppState: async function (state) {
+        localStorage.setItem('stundennachweis_joanna_v1', JSON.stringify(state));
+      },
+      saveAppState: async function (state) {
+        localStorage.setItem('stundennachweis_joanna_v1', JSON.stringify(state));
+      },
+      notifyAppReady: function () {},
+      triggerFileDownload: function (opts) {
+        const blob = new Blob([opts.content], { type: (opts.contentType || 'text/csv') + ';charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = opts.filename || 'export.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    };
+  </script>
+
   <script>
     const MONTH_NAMES = [
       `Januar`, `Februar`, `März`, `April`, `Mai`, `Juni`,
